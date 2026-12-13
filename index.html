@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>Brief de Diseño Web — Formulario Inteligente</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f0f4f8;
+    color: #1a1a1a;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 16px 14px 120px;
+  }
+
+  header {
+    text-align: center;
+    padding: 20px 10px 10px;
+  }
+
+  header h1 {
+    color: #1e3a5f;
+    font-size: 22px;
+    margin: 0 0 4px;
+    letter-spacing: 0.5px;
+  }
+
+  header p {
+    color: #666;
+    font-size: 13px;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .intro {
+    background: #fff;
+    border-left: 4px solid #1e3a5f;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #444;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    line-height: 1.55;
+  }
+
+  .intro strong { color: #1e3a5f; }
+
+  .progress-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #f0f4f8;
+    padding: 8px 0 10px;
+    margin: 0 -14px 14px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .progress-track {
+    background: #d8e1ea;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1e3a5f, #3b7fc4);
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 4px;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: #555;
+    text-align: center;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+
+  section h2 {
+    color: #1e3a5f;
+    font-size: 16px;
+    margin: 0 0 6px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e6edf3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  section h2 .num {
+    background: #1e3a5f;
+    color: #fff;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* Explicación de sección — por qué importa */
+  .section-explain {
+    background: #eef4fa;
+    border-left: 3px solid #3b7fc4;
+    padding: 9px 12px;
+    margin: 0 0 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: #445;
+    line-height: 1.5;
+  }
+
+  .section-explain::before {
+    content: "💡 ";
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+    font-size: 14.5px;
+  }
+
+  /* Explicación bajo el campo */
+  .field-help {
+    font-size: 12.5px;
+    color: #7a7a7a;
+    margin-bottom: 7px;
+    line-height: 1.45;
+    font-style: italic;
+  }
+
+  .field-help strong { color: #3b7fc4; font-style: normal; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="number"],
+  input[type="url"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 16px;
+    border: 1.5px solid #cfd8e3;
+    border-radius: 8px;
+    background: #fafbfc;
+    color: #1a1a1a;
+    font-family: inherit;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #1e3a5f;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(30,58,95,0.1);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 70px;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e3a5f' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 18px;
+    padding-right: 40px;
+  }
+
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #fafbfc;
+    border: 1.5px solid #cfd8e3;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    user-select: none;
+  }
+
+  .checkbox-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #1e3a5f;
+    cursor: pointer;
+  }
+
+  .checkbox-item:has(input:checked) {
+    background: #e8f0f8;
+    border-color: #1e3a5f;
+  }
+
+  .checkbox-text strong { display: block; color: #1e3a5f; font-size: 14px; margin-bottom: 2px; }
+  .checkbox-text small { color: #777; font-size: 12px; line-height: 1.4; display: block; }
+
+  .radio-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #fafbfc;
+    border: 1.5px solid #cfd8e3;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    user-select: none;
+    transition: all 0.2s;
+  }
+
+  .radio-item input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #1e3a5f;
+    cursor: pointer;
+  }
+
+  .radio-item:has(input:checked) {
+    background: #e8f0f8;
+    border-color: #1e3a5f;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 500px) {
+    .two-col { grid-template-columns: 1fr; gap: 0; }
+  }
+
+  .submit-area {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    padding: 10px 14px;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.12);
+    z-index: 999;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .btn-whatsapp {
+    width: 100%;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-whatsapp:active { background: #1da851; transform: scale(0.98); }
+
+  .btn-whatsapp svg { width: 22px; height: 22px; fill: #fff; }
+
+  .btn-secondary {
+    background: #e8f0f8;
+    color: #1e3a5f;
+    border: none;
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    width: 100%;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+
+  .btn-secondary:active { background: #d0e0ee; }
+
+  .required {
+    color: #d64545;
+    font-weight: bold;
+  }
+
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: #1e3a5f;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 2000;
+    transition: transform 0.35s ease;
+    max-width: 90%;
+    text-align: center;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #c0392b; }
+  .toast.success { background: #27ae60; }
+
+  /* Modal de confirmación */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 1500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px 20px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+
+  .modal h3 { color: #1e3a5f; margin: 0 0 10px; font-size: 18px; }
+  .modal p { color: #555; font-size: 14px; margin: 0 0 18px; line-height: 1.5; }
+
+  .modal .btn-modal {
+    width: 100%;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: 8px;
+  }
+
+  .modal .btn-cancel {
+    width: 100%;
+    background: #f0f0f0;
+    color: #444;
+    border: none;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>Brief de Diseño Web</h1>
+    <p>Cuéntanos sobre tu proyecto en 5 minutos</p>
+  </header>
+
+  <div class="intro">
+    👋 <strong>¡Hola!</strong> Este formulario nos ayuda a entender <strong>exactamente qué necesitas</strong> para tu página web. Cada pregunta está pensada para darte una <strong>propuesta más precisa, rápida y sin sorpresas</strong>.
+    <br><br>
+    ✍️ Tómate tu tiempo, no hay respuestas incorrectas. Al final, con un solo botón, <strong>todo se enviará por WhatsApp</strong> y nosotros nos encargamos del resto. 🚀
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0% completado — empieza abajo 👇</div>
+  </div>
+
+  <form id="briefForm">
+
+    <!-- 1 -->
+    <section>
+      <h2><span class="num">1</span> Información General</h2>
+      <div class="section-explain">
+        Con estos datos podemos contactarte y entender el punto de partida de tu proyecto. <strong>Cuanto más claro el contexto, mejor te asesoramos.</strong>
+      </div>
+
+      <div class="field">
+        <label>Nombre de la empresa / marca <span class="required">*</span></label>
+        <div class="field-help">Como quieres que aparezca en tu sitio. <strong>Define la identidad visual y de marca</strong> del proyecto.</div>
+        <input type="text" name="empresa" data-required placeholder="Ej. Café Aurora" autocomplete="organization">
+      </div>
+
+      <div class="field">
+        <label>Tu nombre y cargo <span class="required">*</span></label>
+        <div class="field-help">Nos permite saber <strong>con quién coordinar</strong> y agilizar las decisiones del proyecto.</div>
+        <input type="text" name="contacto" data-required placeholder="Ej. Ana López — Dueña" autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label>Email <span class="required">*</span></label>
+        <div class="field-help">Lo usaremos para <strong>enviarte la propuesta y avances</strong>. Verifica que esté bien escrito.</div>
+        <input type="email" name="email" data-required placeholder="correo@ejemplo.com" inputmode="email" autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label>Teléfono / WhatsApp</label>
+        <div class="field-help">Para <strong>dudas rápidas o coordinación</strong>. Opcional, pero muy útil.</div>
+        <input type="tel" name="telefono" placeholder="+52 000 000 0000" inputmode="tel" autocomplete="tel">
+      </div>
+
+      <div class="field">
+        <label>¿Ya tienes un sitio web actualmente?</label>
+        <div class="field-help">Si ya tienes uno, lo revisamos para <strong>aprovechar lo que funciona y mejorar lo que no</strong>.</div>
+        <input type="url" name="sitio_actual" placeholder="https://..." inputmode="url">
+      </div>
+
+      <div class="field">
+        <label>¿Qué tipo de proyecto es? <span class="required">*</span></label>
+        <div class="field-help">Nos dice si <strong>partimos de cero o mejoramos algo existente</strong>. Cada caso requiere un enfoque distinto.</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="tipo_proyecto" value="Nuevo" data-required> Sitio nuevo</label>
+          <label class="radio-item"><input type="radio" name="tipo_proyecto" value="Rediseño" data-required> Rediseño</label>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label>Fecha ideal de lanzamiento</label>
+          <div class="field-help">Si tienes una fecha clave (evento, temporada), nos ayuda a <strong>planificar entregas sin prisas</strong>.</div>
+          <input type="date" name="fecha_lanzamiento">
+        </div>
+        <div class="field">
+          <label>Presupuesto estimado</label>
+          <div class="field-help">Nos permite <strong>ajustar la propuesta a tu realidad</strong>, sin ofrecerte cosas fuera de rango.</div>
+          <select name="presupuesto">
+            <option value="">Selecciona un rango</option>
+            <option>Menos de $500 USD</option>
+            <option>$500 – $1,000 USD</option>
+            <option>$1,000 – $3,000 USD</option>
+            <option>$3,000 – $5,000 USD</option>
+            <option>$5,000 – $10,000 USD</option>
+            <option>Más de $10,000 USD</option>
+            <option>A definir juntos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Por qué necesitas una página web?</label>
+        <div class="field-help">Cuéntanos tu meta principal. Esto define <strong>qué priorizamos: diseño, velocidad, ventas o posicionamiento</strong>.</div>
+        <textarea name="motivo" placeholder="Ej. Quiero vender más, tener presencia profesional, mostrar mi portafolio..."></textarea>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section>
+      <h2><span class="num">2</span> Sobre tu Negocio</h2>
+      <div class="section-explain">
+        Entender tu negocio nos permite diseñar una web que <strong>hable el idioma de tus clientes</strong> y refleje tu esencia. Sin esto, el sitio sería genérico.
+      </div>
+
+      <div class="field">
+        <label>Describe tu negocio <span class="required">*</span></label>
+        <div class="field-help">¿Qué haces y a quién sirves? Con esto <strong>construimos los textos principales</strong> de tu sitio.</div>
+        <textarea name="descripcion" data-required placeholder="Ej. Somos una cafetería artesanal enfocada en café de especialidad para oficinas del centro."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Qué te hace diferente de tu competencia?</label>
+        <div class="field-help">Tu "súper poder". Lo destacaremos en la <strong>portada de tu web</strong> para captar la atención desde el primer segundo.</div>
+        <textarea name="propuesta" placeholder="Ej. Granos 100% mexicanos, baristas certificados, envío gratis..."></textarea>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label>Años en el mercado</label>
+          <div class="field-help">La experiencia <strong>genera confianza</strong> y se puede comunicar en tu web.</div>
+          <input type="text" name="antiguedad" placeholder="Ej. 5 años">
+        </div>
+        <div class="field">
+          <label>Cobertura</label>
+          <div class="field-help">Define si tu web necesita <strong>zonas de envío, mapas o idiomas</strong>.</div>
+          <select name="cobertura">
+            <option value="">Selecciona</option>
+            <option>Local</option>
+            <option>Nacional</option>
+            <option>Internacional</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Principales competidores</label>
+        <div class="field-help">Nos ayuda a <strong>estudiar qué hacen bien y qué podemos superar</strong> para diferenciarte.</div>
+        <textarea name="competidores" placeholder="Nombres o URLs de la competencia"></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Cómo quieres sonar?</label>
+        <div class="field-help">El tono define <strong>las palabras y el estilo visual</strong> de tu web. Debe coincidir con cómo te perciben tus clientes.</div>
+        <select name="tono">
+          <option value="">Selecciona un tono</option>
+          <option>Formal / corporativo</option>
+          <option>Cercano / amigable</option>
+          <option>Técnico / profesional</option>
+          <option>Divertido / creativo</option>
+          <option>Premium / exclusivo</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section>
+      <h2><span class="num">3</span> Objetivos y Métricas</h2>
+      <div class="section-explain">
+        Un sitio sin objetivo claro <strong>no genera resultados</strong>. Aquí definimos qué debe lograr tu web y cómo sabremos si funciona.
+      </div>
+
+      <div class="field">
+        <label>Objetivo principal del sitio <span class="required">*</span></label>
+        <div class="field-help">Lo más importante. Toda la <strong>estructura y los botones se diseñan en torno a esto</strong>.</div>
+        <select name="objetivo_principal" data-required>
+          <option value="">Selecciona</option>
+          <option>Generar leads / contactos</option>
+          <option>Vender online</option>
+          <option>Mostrar portafolio</option>
+          <option>Reservar citas</option>
+          <option>Informar / presencia de marca</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Otros objetivos que tengas</label>
+        <div class="field-help">Los objetivos secundarios se <strong>integran sin sacrificar el principal</strong>.</div>
+        <textarea name="objetivos_sec" placeholder="Ej. Captar suscriptores para newsletter, mostrar catálogo..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Cómo sabrás si funcionó?</label>
+        <div class="field-help">Por ejemplo: "recibir 10 mensajes por semana", "vender 5 productos al mes". Esto define qué <strong>métricas configuramos desde el inicio</strong>.</div>
+        <textarea name="metricas" placeholder="Formularios recibidos, ventas, llamadas, tiempo en página..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Qué acciones quieres que haga el visitante?</label>
+        <div class="field-help">Los <strong>botones principales</strong> de tu web. Ej: "Contáctanos", "Compra ahora", "Agenda cita".</div>
+        <input type="text" name="cta" placeholder="Ej. Contáctanos por WhatsApp, Comprar ahora">
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section>
+      <h2><span class="num">4</span> Tu Público Objetivo</h2>
+      <div class="section-explain">
+        No es lo mismo vender a un adolescente que a un gerente. Conocer a tu cliente ideal define el <strong>diseño, los colores, el lenguaje y los canales</strong>.
+      </div>
+
+      <div class="field">
+        <label>¿Quién es tu cliente ideal?</label>
+        <div class="field-help">Edad, género, ubicación, intereses, nivel socioeconómico. Cuanto más específico, <strong>mejor conectamos con esa persona</strong>.</div>
+        <textarea name="cliente_ideal" placeholder="Ej. Mujeres 30-45 años, clase media-alta, amantes del café gourmet, viven en CDMX..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Qué problema le resuelves?</label>
+        <div class="field-help">El "dolor" que atiendes. Lo usaremos como <strong>mensaje central en la web</strong> para que sientan que les hablas directo.</div>
+        <textarea name="problema" placeholder="Ej. Falta de opciones de café de calidad cerca de su oficina"></textarea>
+      </div>
+
+      <div class="field">
+        <label>¿Desde qué dispositivo te visitarán más?</label>
+        <div class="field-help">Define el <strong>diseño prioritario</strong>. Si es móvil, haremos la web pensando primero en pantallas pequeñas.</div>
+        <select name="dispositivos">
+          <option value="">Selecciona</option>
+          <option>Principalmente móvil</option>
+          <option>Principalmente escritorio</option>
+          <option>Mitad y mitad</option>
+          <option>No lo sé</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Idiomas del sitio</label>
+        <div class="field-help">Si atiendes público internacional, <strong>agregamos versiones en otros idiomas</strong>.</div>
+        <input type="text" name="idiomas" placeholder="Ej. Español, Inglés">
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section>
+      <h2><span class="num">5</span> Funcionalidades</h2>
+      <div class="section-explain">
+        Marca todas las funciones que necesites. Cada una <strong>afecta el tiempo, el costo y la tecnología</strong> de tu sitio. Si dudas, no la marques: lo revisamos juntos.
+      </div>
+
+      <div class="checkbox-grid">
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Página informativa">
+          <div class="checkbox-text"><strong>Página informativa / corporativa</strong><small>Presenta tu negocio. Ideal si solo necesitas presencia profesional.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Blog">
+          <div class="checkbox-text"><strong>Blog / noticias</strong><small>Publica contenido regularmente. Mejora tu posicionamiento en Google.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Catálogo">
+          <div class="checkbox-text"><strong>Catálogo de productos/servicios</strong><small>Muestra lo que ofreces. Sin venta online, solo exhibición.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="E-commerce">
+          <div class="checkbox-text"><strong>Tienda online (e-commerce)</strong><small>Vende directamente desde la web. Requiere más trabajo y configuración.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Pagos">
+          <div class="checkbox-text"><strong>Carrito y pasarela de pago</strong><small>Cobros con tarjeta, PayPal, etc. Necesario si vendes online.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Formulario">
+          <div class="checkbox-text"><strong>Formulario de contacto</strong><small>Los clientes te escriben desde la web. Clave para captar leads.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Reservas">
+          <div class="checkbox-text"><strong>Reservas / citas online</strong><small>Ideal para consultorios, salones, restaurantes, servicios.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Login">
+          <div class="checkbox-text"><strong>Área privada / login</strong><small>Acceso restringido para clientes. Útil para cursos o membresías.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Multilenguaje">
+          <div class="checkbox-text"><strong>Multilenguaje</strong><small>La web en varios idiomas. Útil si vendes al extranjero.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Chat">
+          <div class="checkbox-text"><strong>Chat en vivo / WhatsApp</strong><small>Atención inmediata desde la web. Aumenta conversiones.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="CRM">
+          <div class="checkbox-text"><strong>Integración con CRM / email marketing</strong><small>Conecta con Mailchimp, HubSpot, etc. Para gestionar clientes.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Redes">
+          <div class="checkbox-text"><strong>Integración con redes sociales</strong><small>Muestra tu Instagram, Facebook o TikTok directamente en la web.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Newsletter">
+          <div class="checkbox-text"><strong>Newsletter</strong><small>Capta suscriptores para enviar correos. Excelente para fidelizar.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Galería">
+          <div class="checkbox-text"><strong>Galería / portafolio</strong><small>Muestra tu trabajo visualmente. Clave para fotógrafos, artistas, decoradores.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Descargas">
+          <div class="checkbox-text"><strong>Descarga de documentos</strong><small>Catálogos, fichas técnicas, menús en PDF descargables.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Mapa">
+          <div class="checkbox-text"><strong>Mapa / ubicación</strong><small>Muestra dónde estás. Útil si tienes local físico.</small></div>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="func" value="Panel admin">
+          <div class="checkbox-text"><strong>Panel de administración propio</strong><small>Edita el contenido tú mismo (textos, fotos). Sin depender de nadie.</small></div>
+        </label>
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label>¿Alguna función especial que no aparezca?</label>
+        <div class="field-help">Cuéntanos cualquier necesidad específica: cotizadores, calculadoras, juegos, etc.</div>
+        <input type="text" name="func_otras" placeholder="Ej. Cotizador de productos, calculadora de envíos...">
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label>Núm. aprox. de productos (si aplica)</label>
+          <div class="field-help">Determina la <strong>complejidad del catálogo</strong> o tienda.</div>
+          <input type="number" name="num_productos" placeholder="Ej. 50" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Medios de pago (si vendes)</label>
+          <div class="field-help">Tarjeta, PayPal, transferencia, OXXO. Define <strong>qué pasarela configuramos</strong>.</div>
+          <input type="text" name="medios_pago" placeholder="Tarjeta, PayPal, transferencia...">
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section>
+      <h2><span class="num">6</span> Contenido</h2>
+      <div class="section-explain">
+        El contenido (textos, fotos, logo) es <strong>el 50% del éxito visual</strong>. Aquí definimos quién se encarga de cada cosa y qué necesitas.
+      </div>
+
+      <div class="field">
+        <label>¿Ya tienes los textos redactados?</label>
+        <div class="field-help">Si no, podemos <strong>redactarlos por ti con enfoque de ventas</strong>.</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="textos" value="Sí"> Sí, listos</label>
+          <label class="radio-item"><input type="radio" name="textos" value="No"> No, necesito ayuda</label>
+          <label class="radio-item"><input type="radio" name="textos" value="Parcialmente"> Tengo algunos</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Quién redactará los textos finales?</label>
+        <div class="field-help">Los textos venden. Si no tienes experiencia, un <strong>copywriter profesional</strong> puede duplicar tus conversiones.</div>
+        <select name="redactor">
+          <option value="">Selecciona</option>
+          <option>Yo / mi equipo</option>
+          <option>El diseñador</option>
+          <option>Necesito un copywriter</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>¿Tienes imágenes y videos propios?</label>
+        <div class="field-help">Las <strong>fotos profesionales generan más confianza</strong> que las de banco. Si no tienes, te orientamos.</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="multimedia" value="Sí"> Sí, tengo</label>
+          <label class="radio-item"><input type="radio" name="multimedia" value="No"> No tengo</label>
+          <label class="radio-item"><input type="radio" name="multimedia" value="Necesito banco o sesión"> Necesito apoyo</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Tienes logo y manual de marca?</label>
+        <div class="field-help">El manual de marca define <strong>colores, tipografías y estilo</strong>. Sin él, hay que crear la identidad.</div>
+        <select name="marca">
+          <option value="">Selecciona</option>
+          <option>Sí, tengo ambos</option>
+          <option>Solo logo</option>
+          <option>Ninguno, necesito diseño de identidad</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Enlaces a contenido existente</label>
+        <div class="field-help">Pega aquí links de Drive, Dropbox, etc. donde tengas <strong>fotos, textos o documentos</strong> ya listos.</div>
+        <textarea name="enlaces_contenido" placeholder="Pega aquí los enlaces"></textarea>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section>
+      <h2><span class="num">7</span> Diseño y Referencias</h2>
+      <div class="section-explain">
+        Muéstranos qué te gusta y qué no. Las referencias <strong>son el mejor atajo al diseño que imaginas</strong>.
+      </div>
+
+      <div class="field">
+        <label>Sitios web que te gustan (y por qué)</label>
+        <div class="field-help">Pega 2-4 links. Fíjate en <strong>colores, tipografía, orden, sensación general</strong>. No tiene que ser de tu industria.</div>
+        <textarea name="referencias_gustan" placeholder="Ej. https://apple.com — me gusta su limpieza y elegancia"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Sitios web que NO te gustan (y por qué)</label>
+        <div class="field-help">Tan importante como lo anterior. Nos <strong>evita hacer algo que no quieres</strong>.</div>
+        <textarea name="referencias_disgustan" placeholder="Links y motivo"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Estilo visual deseado</label>
+        <div class="field-help">El "mood" de tu web. Puedes elegir uno y <strong>lo afinamos juntos con ejemplos</strong>.</div>
+        <select name="estilo">
+          <option value="">Selecciona</option>
+          <option>Minimalista</option>
+          <option>Elegante / premium</option>
+          <option>Colorido / vibrante</option>
+          <option>Corporativo</option>
+          <option>Moderno / tech</option>
+          <option>Rústico / artesanal</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label>Colores de marca</label>
+          <div class="field-help">Códigos HEX si los tienes. Si no, <strong>los definimos a partir del logo o referencias</strong>.</div>
+          <input type="text" name="colores" placeholder="#1e3a5f, #ffffff...">
+        </div>
+        <div class="field">
+          <label>Tipografía preferida</label>
+          <div class="field-help">Fuentes que te gusten. <strong>Deben ser legibles y transmitir tu tono</strong>.</div>
+          <input type="text" name="tipografia" placeholder="Ej. Montserrat, Roboto">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Necesitas logotipo o rediseño de marca?</label>
+        <div class="field-help">Si no tienes identidad visual sólida, <strong>diseñarla primero es clave</strong> para no rehacer la web después.</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="logo_rediseno" value="Sí"> Sí, lo necesito</label>
+          <label class="radio-item"><input type="radio" name="logo_rediseno" value="No"> No, ya tengo</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section>
+      <h2><span class="num">8</span> Aspectos Técnicos</h2>
+      <div class="section-explain">
+        No te preocupes si no dominas estos temas. <strong>Si dejas algo en blanco, lo resolvemos nosotros</strong>. Solo queremos saber tu punto de partida.
+      </div>
+
+      <div class="field">
+        <label>¿Tienes dominio registrado?</label>
+        <div class="field-help">Es tu dirección en internet (ej. tunegocio.com). Si no, <strong>te ayudamos a registrarlo</strong>.</div>
+        <input type="text" name="dominio" placeholder="Ej. Sí — tunegocio.com / No / No sé">
+      </div>
+
+      <div class="field">
+        <label>¿Tienes hosting contratado?</label>
+        <div class="field-help">El "terreno" donde vive tu web. Si no sabes qué es, <strong>no te preocupes: nosotros lo gestionamos</strong>.</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="hosting" value="Sí"> Sí</label>
+          <label class="radio-item"><input type="radio" name="hosting" value="No"> No</label>
+          <label class="radio-item"><input type="radio" name="hosting" value="No sé"> No sé</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Prefieres alguna plataforma?</label>
+        <div class="field-help">Cada plataforma tiene pros y contras. Si no tienes preferencia, <strong>elegimos la mejor para tu caso</strong>.</div>
+        <select name="plataforma">
+          <option value="">Sin preferencia</option>
+          <option>WordPress</option>
+          <option>Shopify</option>
+          <option>Wix</option>
+          <option>Webflow</option>
+          <option>A medida</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>¿Necesitas correos corporativos?</label>
+        <div class="field-help">Ej. hola@tunegocio.com. <strong>Refuerza la profesionalidad</strong> de tu marca.</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="correos" value="Sí"> Sí</label>
+          <label class="radio-item"><input type="radio" name="correos" value="No"> No</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Tienes requisitos legales específicos?</label>
+        <div class="field-help">Aviso de privacidad, cookies, términos. <strong>Si vendes datos o productos, son obligatorios</strong>.</div>
+        <textarea name="legales" placeholder="Especifica si aplica"></textarea>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section>
+      <h2><span class="num">9</span> Presupuesto y Plazos</h2>
+      <div class="section-explain">
+        Aquí alineamos expectativas. <strong>No hay respuestas buenas ni malas</strong>: solo queremos proponerte algo realista que funcione.
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label>Forma de pago preferida</label>
+          <div class="field-help">Cómo te acomoda pagar. <strong>Podemos dividirlo en fases</strong>.</div>
+          <select name="forma_pago">
+            <option value="">Selecciona</option>
+            <option>Anticipo + saldo</option>
+            <option>En cuotas</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fecha límite o evento clave</label>
+          <div class="field-help">Si tienes una fecha fija (feria, campaña), <strong>lo priorizamos</strong>.</div>
+          <input type="text" name="fecha_limite" placeholder="Ej. Lanzamiento en marzo">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Planeas hacerlo por fases?</label>
+        <div class="field-help">Una web puede crecer. <strong>Lanzar algo mínimo primero es buena estrategia</strong>.</div>
+        <textarea name="fases" placeholder="Ej. Primero lo esencial, después blog y tienda"></textarea>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section>
+      <h2><span class="num">10</span> Después del Lanzamiento</h2>
+      <div class="section-explain">
+        Una web no es un proyecto que termina: <strong>necesita mantenimiento y evolución</strong>. Aquí definimos cómo se sostiene en el tiempo.
+      </div>
+
+      <div class="field">
+        <label>¿Quién actualizará el sitio después?</label>
+        <div class="field-help">Si vas a editar tú mismo, <strong>te capacitamos</strong>. Si prefieres delegarlo, ofrecemos planes de mantenimiento.</div>
+        <select name="quien_actualiza">
+          <option value="">Selecciona</option>
+          <option>Yo / mi equipo</option>
+          <option>El diseñador</option>
+          <option>Terceros</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>¿Necesitas soporte técnico continuo?</label>
+        <div class="field-help">Actualizaciones, backups, seguridad. <strong>Recomendado si vendes online</strong>.</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="soporte" value="Sí"> Sí</label>
+          <label class="radio-item"><input type="radio" name="soporte" value="No"> No</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Necesitas capacitación para editar tu web?</label>
+        <div class="field-help">Te enseñamos a <strong>cambiar textos, fotos y agregar productos</strong> tú mismo.</div>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="capacitacion" value="Sí"> Sí</label>
+          <label class="radio-item"><input type="radio" name="capacitacion" value="No"> No</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Planeas campañas de marketing digital?</label>
+        <div class="field-help">SEO, anuncios, redes. <strong>La web debe prepararse desde el inicio</strong> para integrarse con estas estrategias.</div>
+        <textarea name="marketing" placeholder="SEO, SEM, redes sociales..."></textarea>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section>
+      <h2><span class="num">11</span> Observaciones Finales</h2>
+      <div class="section-explain">
+        Este es tu espacio libre. Todo lo que nos cuentes aquí <strong>mejora la propuesta final</strong>.
+      </div>
+
+      <div class="field">
+        <label>¿Algo más que debamos saber?</label>
+        <div class="field-help">Ideas, dudas, miedos, inspiraciones. <strong>Todo suma</strong>.</div>
+        <textarea name="observaciones" placeholder="Cualquier detalle adicional"></textarea>
+      </div>
+    </section>
+
+  </form>
+
+  <div style="text-align:center; padding: 20px 10px 0; color:#888; font-size:13px;">
+    ✨ Al enviar, recibirás una confirmación en WhatsApp. <br>¡Gracias por confiar en nosotros!
+  </div>
+
+</div>
+
+<!-- Botón fijo de envío -->
+<div class="submit-area">
+  <button type="button" class="btn-whatsapp" onclick="submitForm()">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/></svg>
+    Enviar por WhatsApp
+  </button>
+  <button type="button" class="btn-secondary" onclick="downloadTxt()">📄 Descargar copia en TXT</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal de confirmación -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>¿Enviar por WhatsApp? 📲</h3>
+    <p>Se abrirá WhatsApp con todas tus respuestas listas para enviar. Solo tendrás que presionar <strong>enviar</strong>.</p>
+    <button class="btn-modal" onclick="confirmSend()">Sí, abrir WhatsApp</button>
+    <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+  // ══════════════════════════════════════════════════════════════════
+  // 🔧 CONFIGURACIÓN — CAMBIA ESTOS DATOS POR LOS TUYOS
+  // ══════════════════════════════════════════════════════════════════
+  const WHATSAPP_NUMBER = "5213320827128"; // ← Tu número con código de país, SIN +, SIN espacios
+                                            //    México: 52 + 1 + 10 dígitos = 13 dígitos
+                                            //    Ej: 5215512345678
+
+  const NOMBRE_NEGOCIO = "mundocancel Diseno web"; // ← Tu nombre o marca
+  // ══════════════════════════════════════════════════════════════════
+
+  const form = document.getElementById('briefForm');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const modalOverlay = document.getElementById('modalOverlay');
+
+  // Actualizar progreso
+  function updateProgress() {
+    const fields = form.querySelectorAll('input[data-required], textarea[data-required], select[data-required]');
+    let filled = 0;
+    const radioGroups = new Set();
+    const fieldSet = new Set();
+
+    fields.forEach(f => {
+      if (f.type === 'radio') {
+        radioGroups.add(f.name);
+      } else {
+        if (!fieldSet.has(f.name)) {
+          fieldSet.add(f.name);
+          if (f.value.trim() !== '') filled++;
+        }
+      }
+    });
+
+    radioGroups.forEach(name => {
+      if (form.querySelector(`input[name="${name}"]:checked`)) filled++;
+    });
+
+    const total = fieldSet.size + radioGroups.size;
+    const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+    progressFill.style.width = pct + '%';
+
+    if (pct === 0) progressText.textContent = '0% completado — empieza abajo 👇';
+    else if (pct < 100) progressText.textContent = pct + '% completado — ¡vas bien! 🚀';
+    else progressText.textContent = '100% completado — ¡listo para enviar! ✅';
+  }
+
+  form.addEventListener('input', updateProgress);
+  form.addEventListener('change', updateProgress);
+  updateProgress();
+
+  // Toast
+  function showToast(msg, type = '') {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast show ' + type;
+    setTimeout(() => { toast.classList.remove('show'); }, 3200);
+  }
+
+  // Validar antes de abrir modal
+  function submitForm() {
+    const required = form.querySelectorAll('input[data-required], textarea[data-required], select[data-required]');
+    const missing = [];
+    const seenRadios = new Set();
+    const seenFields = new Set();
+
+    required.forEach(f => {
+      if (f.type === 'radio') {
+        if (!seenRadios.has(f.name)) {
+          seenRadios.add(f.name);
+          if (!form.querySelector(`input[name="${f.name}"]:checked`)) {
+            missing.push(f.closest('.field').querySelector('label').innerText.replace('*','').trim());
+          }
+        }
+      } else if (!seenFields.has(f.name)) {
+        seenFields.add(f.name);
+        if (f.value.trim() === '') {
+          missing.push(f.closest('.field').querySelector('label').innerText.replace('*','').trim());
+        }
+      }
+    });
+
+    if (missing.length > 0) {
+      showToast('Faltan: ' + missing.slice(0,2).join(', ') + (missing.length > 2 ? ` y ${missing.length-2} más` : ''), 'error');
+      // Scroll al primer campo faltante
+      const firstMissing = document.querySelector(`input[data-required], textarea[data-required], select[data-required]`);
+      const target = [...document.querySelectorAll('input[data-required], textarea[data-required], select[data-required]')].find(f => {
+        if (f.type === 'radio') return !form.querySelector(`input[name="${f.name}"]:checked`);
+        return f.value.trim() === '';
+      });
+      if (target) target.closest('.field').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    modalOverlay.classList.add('show');
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('show');
+  }
+
+  // Recopilar y enviar por WhatsApp
+  function confirmSend() {
+    closeModal();
+    const data = collectData();
+    const message = buildMessage(data);
+    const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
+
+    showToast('Abriendo WhatsApp... 📲', 'success');
+    setTimeout(() => {
+      window.location.href = url;
+    }, 500);
+  }
+
+  function collectData() {
+    const data = {};
+    const formData = new FormData(form);
+    for (let [key, value] of formData.entries()) {
+      if (data[key]) {
+        if (Array.isArray(data[key])) data[key].push(value);
+        else data[key] = [data[key], value];
+      } else {
+        data[key] = value;
+      }
+    }
+    return data;
+  }
+
+  // Etiquetas legibles
+  const LABELS = {
+    empresa: '🏢 Empresa / Marca',
+    contacto: '👤 Contacto',
+    email: '📧 Email',
+    telefono: '📱 Teléfono',
+    sitio_actual: '🌐 Sitio actual',
+    tipo_proyecto: '🆕 Tipo de proyecto',
+    fecha_lanzamiento: '📅 Fecha de lanzamiento',
+    presupuesto: '💰 Presupuesto',
+    motivo: '🎯 Motivo del proyecto',
+    descripcion: '📋 Descripción del negocio',
+    propuesta: '⭐ Propuesta de valor',
+    antiguedad: '⏳ Antigüedad',
+    cobertura: '🗺️ Cobertura',
+    competidores: '🥊 Competidores',
+    tono: '🎨 Tono de comunicación',
+    objetivo_principal: '🎯 Objetivo principal',
+    objetivos_sec: '📌 Objetivos secundarios',
+    metricas: '📊 Métricas de éxito',
+    cta: '👆 Llamados a la acción',
+    cliente_ideal: '👥 Cliente ideal',
+    problema: '💡 Problema que resuelve',
+    dispositivos: '📱 Dispositivos',
+    idiomas: '🌍 Idiomas',
+    func: '⚙️ Funcionalidades',
+    func_otras: '➕ Otras funcionalidades',
+    num_productos: '📦 Núm. productos',
+    medios_pago: '💳 Medios de pago',
+    textos: '✍️ Textos redactados',
+    redactor: '🖊️ Redactor',
+    multimedia: '📷 Multimedia',
+    marca: '🎨 Marca',
+    enlaces_contenido: '🔗 Enlaces de contenido',
+    referencias_gustan: '❤️ Referencias que gustan',
+    referencias_disgustan: '❌ Referencias que NO gustan',
+    estilo: '🎨 Estilo visual',
+    colores: '🌈 Colores',
+    tipografia: '🔤 Tipografía',
+    logo_rediseno: '✏️ Logo / Rediseño',
+    dominio: '🌐 Dominio',
+    hosting: '🖥️ Hosting',
+    plataforma: '⚙️ Plataforma',
+    correos: '📧 Correos corporativos',
+    legales: '⚖️ Requisitos legales',
+    forma_pago: '💳 Forma de pago',
+    fecha_limite: '📅 Fecha límite',
+    fases: '📈 Fases',
+    quien_actualiza: '👤 Quién actualiza',
+    soporte: '🛠️ Soporte',
+    capacitacion: '🎓 Capacitación',
+    marketing: '📢 Marketing',
+    observaciones: '📝 Observaciones'
+  };
+
+  function buildMessage(data) {
+    let msg = '';
+    msg += '🌐 *BRIEF DE DISEÑO WEB*\n';
+    msg += '━━━━━━━━━━━━━━━━━━━━━\n';
+    msg += '📅 ' + new Date().toLocaleString('es-MX') + '\n';
+    msg += '━━━━━━━━━━━━━━━━━━━━━\n\n';
+
+    for (const [key, value] of Object.entries(data)) {
+      const label = LABELS[key] || key;
+      const val = Array.isArray(value) ? value.join(', ') : value;
+      if (val && val.trim() !== '') {
+        msg += '*' + label + ':*\n' + val + '\n\n';
+      }
+    }
+
+    msg += '━━━━━━━━━━━━━━━━━━━━━\n';
+    msg += '✅ Enviado desde el formulario de ' + NOMBRE_NEGOCIO;
+    return msg;
+  }
+
+  // Descargar TXT (respaldo)
+  function downloadTxt() {
+    const data = collectData();
+    if (Object.keys(data).length === 0) {
+      showToast('Completa el formulario primero', 'error');
+      return;
+    }
+
+    let txt = '════════════════════════════════════════\n';
+    txt += '   BRIEF DE DISEÑO WEB\n';
+    txt += '   ' + new Date().toLocaleString('es-MX') + '\n';
+    txt += '════════════════════════════════════════\n\n';
+
+    for (const [key, value] of Object.entries(data)) {
+      const label = (LABELS[key] || key).replace(/^[^\s]+\s/, '');
+      const val = Array.isArray(value) ? value.join(', ') : value;
+      if (val && val.trim() !== '') {
+        txt += '▶ ' + label + ':\n   ' + val + '\n\n';
+      }
+    }
+
+    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'brief-' + (data.empresa || 'proyecto').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast('📄 Copia descargada', 'success');
+  }
+
+  // Estilos dinámicos de checkboxes
+  form.querySelectorAll('.checkbox-item input').forEach(cb => {
+    cb.addEventListener('change', function() {
+      this.closest('.checkbox-item').classList.toggle('checked', this.checked);
+    });
+  });
+
+  // Cerrar modal al tocar fondo
+  modalOverlay.addEventListener('click', e => {
+    if (e.target === modalOverlay) closeModal();
+  });
+</script>
+
+</body>
+</html>
